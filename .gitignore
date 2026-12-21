@@ -17,3 +17,4 @@ sign.sh
 
 # mise — local overrides (machine-specific; never committed)
 mise.local.toml
+mise.local.lock

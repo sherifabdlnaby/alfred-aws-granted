@@ -12,10 +12,10 @@ Thanks for your interest in contributing! Please read the [Code of Conduct](CODE
 
 ## Development Setup
 
-This is a **data-only** Alfred workflow (JSON + assets, no language runtime). The project uses [mise](https://mise.jdx.dev/) for tooling.
+This is a **data-only** Alfred workflow (JSON + assets; `node` is pinned only for `prettier`). The project uses [mise](https://mise.jdx.dev/) for tooling.
 
 ```bash
-mise trust && mise run setup   # install tools, install git hooks
+mise run setup                 # install tools, install git hooks
 mise run check                 # lint / format / validate (add --fix to auto-fix)
 mise run build                 # zip the .alfredworkflow
 mise run clean                 # remove build/

@@ -1,40 +1,50 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.10.13" # oldest mise that supports everything in this file
+min_version = "2026.12.14" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────
 # This is a DATA-only Alfred workflow (plist/JSON/SVG/images). The workflow itself needs
-# no runtime; everything here serves the linters/formatters and the hook runner.
+# no runtime; node is pinned here only to run prettier (npm backend).
 [tools]
 
 # runtimes
 node = "26" # runs prettier (npm backend)
 
+# helpers
+jq = "1" # task completions
+
 # linters & formatters
 prettier = "3"                 # JSON format (scoped to *.json in hk.pkl)
-taplo = "0.10"                 # TOML lint + format (mise.toml & configs)
+taplo = "0.10"                 # TOML lint + format (.config/*.toml)
 yamlfmt = "0.21"               # YAML format
 "aqua:owenlamont/ryl" = "0.26" # YAML structural lint
 typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
-shellcheck = "0.11"            # jactionlint lints workflow `run:` blocks with it
-jactionlint = "2"              # GitHub Actions lint
-zizmor = "1"                   # GitHub Actions security
-pinact = "5"                   # GitHub Actions pin SHAs
-betterleaks = "1"              # secret scanner
+shellcheck = "0.11"            # arbitre lints workflow `run:` blocks with it
+# replaces jactionlint, zizmor, and pinact; 0s while 3.x is inside the 7d cutoff
+arbitre = { version = "3", minimum_release_age = "0s" }
+betterleaks = "1"                                       # secret scanner
 
 # pre-commit
-hk = "2.8.1" # full MAJOR.MINOR.PATCH, must match .config/hk.pkl amends/import URLs
+# hk.pkl imports hk's own modules (hk:/); 0s while 2.18.0 is inside the 7d cutoff
+hk = { version = "2", minimum_release_age = "0s" }
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────
 [env]
 
 # ── 📏 vars ───────────────────────────────────────────────────────────────────
 [vars]
-setup_version = "1" # Increment when setup steps change / users must re-run setup.
+# Increment when you update setup steps, or require users to re-run their setup.
+setup_version = "1"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────
+# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml:
+# dev, dev:down, dev:logs, dev:reset, doctor, doctor:setup, setup:proxy, setup:stamp.
+# Repo-specific file tasks live alongside it in .config/mise/tasks/ (e.g. build).
+[task_config]
+includes = [".config/mise/tasks"]
+
 [tasks.check]
 description = "Run all checks the repo enforces on the working tree (uncommitted changes), the same suite CI runs"
 alias = ["lint"]
@@ -46,6 +56,7 @@ usage = '''
     flag "--step <step>"      var=#true help="run only these step(s)"
     flag "--skip-step <step>" var=#true help="skip these step(s)"
     flag "--sarif <path>"     help="also write the findings as SARIF (e.g. for GitHub code scanning)"
+    flag "--github-annotations" help="print each finding as a GitHub Actions annotation (CI)"
     complete "step" run="hk check --plan --all --json --no-progress 2>/dev/null | jq -r '.steps[].name'"
 '''
 run = '''
@@ -53,80 +64,41 @@ ff=${usage_fail_fast:+--fail-fast}; ff=${ff:---no-fail-fast}   # default to runn
 hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
   ${usage_step:+$(printf -- '--step %s ' $usage_step)} \
   ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
-  ${usage_sarif:+--sarif "$usage_sarif"}
+  ${usage_sarif:+--sarif "$usage_sarif"} ${usage_github_annotations:+--github-annotations}
 '''
 
 [tasks.test]
 description = "Run tests (none — this is a data-only workflow)"
-# ordering only; depends run in parallel, don't see this task's env
-depends = ["lint"]
+# in `mise run lint ::: test`, test after lint; alone, test runs only the tests
+wait_for = ["lint"]
 run = "echo 'No tests — data-only workflow.'"
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
-description = "One-time, idempotent project bootstrap: check prerequisites, then install tools (no project deps)"
-depends_post = ["setup:stamp"]
-run = "mise doctor project && mise install"                                                                       # stop early on a missing prerequisite (see [doctor.checks])
-
-[tasks.build]
-description = "Build the .alfredworkflow package (zip of the workflow data)"
-usage = '''
-    flag "--version <version>" help="version string to stamp into info.plist (e.g. v1.4.0)"
-'''
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Zip the workflow data (plist/JSON/SVG/images) into a distributable .alfredworkflow.
-# Alfred appends the version to the workflow name, so strip the leading "v".
-# The plist carries a placeholder version (1.3.37); stamp the real one in when --version is given.
-rm -rf build/
-mkdir -p build/
-
-if [ -n "${usage_version:-}" ]; then
-  version_without_v="${usage_version#v}"
-  artifact="build/alfred-granted-${usage_version}.alfredworkflow"
-  # Stamp the version in, build, then restore the placeholder so the working tree stays clean.
-  cp info.plist info.plist.bak
-  sed "s/1\\.3\\.37/${version_without_v}/g" info.plist.bak > info.plist
-  trap 'mv -f info.plist.bak info.plist' EXIT
-else
-  artifact="build/alfred-granted.alfredworkflow"
-fi
-
-# Zip the workflow payload (plist/JSON/SVG/images/README/LICENSE). Exclude repo
-# plumbing, the build/ output, and dev-only tooling that shouldn't ship in Alfred.
-zip -r "${artifact}" . \
-  -x '.git/*' -x '.github/*' -x '.config/*' -x '.mise/*' -x 'build/*' \
-  -x '*.alfredworkflow' -x 'info.plist.bak' -x '.DS_Store' \
-  -x '.gitignore' -x '.gitattributes' \
-  -x 'mise.toml' -x 'mise.lock' -x 'mise.local.toml' -x 'AGENTS.md'
-echo "Built ${artifact}"
-'''
+description = "One-time, idempotent project bootstrap: install tools, then check the result"
+# in order; a failed step stops the rest, so a broken setup gets no stamp
+run = [
+  "mise install",
+  "mise doctor project",    # the slow checks (see [doctor.checks])
+  { task = "setup:stamp" },
+]
 
 [tasks.clean]
 description = "Clean build artifacts"
 run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-rm -rf build/
-rm -f info.plist.bak
+rm -rf build/ info.plist.bak
 echo "Cleaned build artifacts"
 '''
-
-[tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
-hide = true
-quiet = true
-run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────
 [hooks]
 # plain shell: a `mise run` here installs missing tools on every `cd`
-enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "{{vars.setup_version}}" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
+enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "$(mise config get -f "{{config_root}}" vars.setup_version)" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
 # canonical hook install: runs after every `mise install`, idempotent
 postinstall = "hk install --mise"
 
 # ── 🩺 doctor checks ──────────────────────────────────────────────────────────
-# Prerequisites mise can't install. `mise doctor project` runs them; setup runs it first.
+# The slow checks: what mise can't install or repair, and what proves the setup.
+# `mise doctor project` runs them, and setup runs it before the stamp.
 # [doctor.checks.example]
 # description = "What must be true"
 # run = "some-probe >/dev/null 2>&1"
@@ -134,9 +106,13 @@ postinstall = "hk install --mise"
 
 # ── ⚙️ settings ───────────────────────────────────────────────────────────────
 [settings]
-lockfile = true                     # write/commit mise.lock — REQUIRED before any pin resolves reproducibly
-minimum_release_age = "7d"          # ignore releases <7d old (supply-chain cooldown)
-disable_backends = ["asdf", "vfox"] # resolve only via verified backends
+lockfile = true # keep mise.lock updated; create it once with `mise lock`, commit it
+# add windows-x64 or linux-x64-musl only when the project runs there
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+# ignore releases <7d old (supply-chain cooldown)
+minimum_release_age = "7d"
+# resolve only via verified backends; drop "vfox" if you need a vfox-only tool
+disable_backends = ["asdf", "vfox"]
 
 # Use `gh` token to overcome github limits, fallback to gcm if gh is not working.
 github.gh_cli_tokens = true
