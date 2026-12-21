@@ -15,5 +15,6 @@ sign.sh
 .env
 *.alfredworkflow
 
-# mise — local overrides (machine-specific; never committed)
+# mise: local overrides (machine-specific; never committed)
 mise.local.toml
+mise.local.lock

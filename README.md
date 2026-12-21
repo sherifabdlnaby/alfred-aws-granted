@@ -51,16 +51,16 @@ Copyright (c) 2023 Sherif Abdel-Naby
 
 ## Development
 
-This is a **data-only** Alfred workflow: it's `info.plist`, `regions.json`, `services.json`, the `services/*.svg` icons, and image assets — no source code or scripts. The "build" simply zips those files into a `.alfredworkflow`.
+This is a **data-only** Alfred workflow: it contains `info.plist`, `regions.json`, `services.json`, the `services/*.svg` icons, and image assets, with no source code or scripts. The "build" zips those files into a `.alfredworkflow`.
 
-The project uses [**mise**](https://mise.jdx.dev) to pin its lint/format tools, expose tasks, and wire git hooks (no language runtime is needed).
+The project uses [**mise**](https://mise.jdx.dev) to pin its lint/format tools, expose tasks, and wire git hooks (see `mise.toml` as the source of truth; the workflow itself needs no runtime, and `node` is pinned only to run `prettier`).
 
 <details>
 <summary><b>Install mise</b> (first time on this machine)</summary>
 
 ```sh
 brew install mise   # macOS / Linux (Homebrew)
-# or: apt / dnf / pacman — see https://mise.jdx.dev/installing-mise.html
+# or: apt / dnf / pacman, see https://mise.jdx.dev/installing-mise.html
 ```
 
 Activate it in your shell, then confirm:
@@ -71,25 +71,29 @@ echo 'eval "$(mise activate zsh)"' >> ~/.zshrc   # zsh; use bashrc for bash
 mise doctor
 ```
 
+In a new clone `mise doctor` can say that the config files are not trusted. That is normal: the setup command trusts them.
+
 </details>
 
 1. **Set up the repo** (once, and per new clone/worktree):
 
    ```sh
-   mise trust && mise run setup
+   mise run setup
    ```
 
-   `setup` installs the pinned tools and, via the `postinstall` hook, the [hk](https://hk.jdx.dev) pre-commit hook.
-2. **Common tasks:**
+   `setup` installs the pinned tools and, via the `postinstall` hook, the [hk](https://hk.jdx.dev) git hooks.
+
+2. **Everyday commands:**
 
    ```sh
    mise run check          # run all linters/formatters (alias: lint); add --fix to auto-fix
    mise run build          # zip the workflow into build/alfred-granted.alfredworkflow
+   mise run test           # no-op (data-only workflow)
    mise tasks              # list every task
    mise run <task> --help  # a task's flags
    ```
 
-Git hooks come from [hk](https://hk.jdx.dev) (config in `.config/hk.pkl`): commits lint and format staged files, pushes run the slower gates, and CI runs both as `mise run check`. Fix any failures with `mise run check --fix`. CI runs `mise run check` (and a build smoke) on every PR. Releases are label-driven: add one of `major` / `minor` / `patch` / `skip-release` on the PR; merging tags, builds the `.alfredworkflow`, attests provenance, and publishes. Unlabeled merges fall back to `minor`.
+Git hooks come from [hk](https://hk.jdx.dev) (config in `.config/hk.pkl`): commits lint and format staged files, pushes run the push gates and tests, and CI runs the lint gates as `mise run check`. Fix any failures with `mise run check --fix`. Need to skip hooks for a work-in-progress commit? `git commit --no-verify`. CI runs `mise run check` (and a build smoke) on every PR. Releases are label-driven: add one of `major` / `minor` / `patch` / `skip-release` on the PR; merging tags, builds the `.alfredworkflow`, attests provenance, and publishes. Unlabeled merges fall back to `minor`.
 
 See [`AGENTS.md`](./AGENTS.md) for how to extend the data/tooling (including for AI agents).
 

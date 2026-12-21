@@ -1,5 +1,5 @@
 # ryl config: https://github.com/owenlamont/ryl (yamllint rules, one binary)
-# Structural rules only; syntax errors always report. yamlfmt owns style.
+# Structural rules only; syntax errors always report. ryl_format owns style.
 
 [lint.rules]
 anchors = "enable"

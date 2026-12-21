@@ -7,35 +7,35 @@
 # Keep three sets consistent: category labels here, release.yml changelog categories,
 # and bump labels (major/minor/patch/skip-release) handled only by release.yml.
 categories:
-  - title: "🚀 Enhancements"
-    labels: ["enhancement", "feature"]
-  - title: "⬆️ Upgrades"
-    labels: ["upgrades"]
-  - title: "🐛 Bug Fixes"
-    labels: ["fix", "bug", "hotfix"]
-  - title: "⚙️ CI & Build"
-    labels: ["ci", "build"]
-  - title: "🤖 Automatic Updates"
-    labels: ["auto-update"]
-  - title: "📝 Documentation"
-    labels: ["docs"]
+  - title: 🚀 Enhancements
+    labels: [enhancement, feature]
+  - title: ⬆️ Upgrades
+    labels: [upgrades]
+  - title: 🐛 Bug Fixes
+    labels: [fix, bug, hotfix]
+  - title: '⚙️ CI & Build'
+    labels: [ci, build]
+  - title: 🤖 Automatic Updates
+    labels: [auto-update]
+  - title: 📝 Documentation
+    labels: [docs]
 autolabeler:
-  - label: "docs"
-    files: ["**/*.md"]
-    title: ['/\bdocs?\b|readme/i']
-  - label: "ci"
-    files: [".github/**", "mise.toml", "mise.lock", ".config/**"]
-    title: ['/\bci\b|workflow|pipeline|actions/i']
-  - label: "enhancement"
-    title: ["/enhancement/i"]
-  - label: "upgrades"
-    title: ["/⬆️/i"]
-  - label: "bug"
-    title: ["/🐛|🐞|bug|bugfix/i"]
-  - label: "auto-update"
-    title: ["/🤖/i"]
-  - label: "feature"
-    title: ["/🚀|🎉/i"]
+  - label: docs
+    files: ['**/*.md']
+    title: [/\bdocs?\b|readme/i]
+  - label: ci
+    files: [.github/**, mise.toml, mise.lock, .config/**]
+    title: [/\bci\b|workflow|pipeline|actions/i]
+  - label: enhancement
+    title: [/enhancement/i]
+  - label: upgrades
+    title: [/⬆️/i]
+  - label: bug
+    title: [/🐛|🐞|bug|bugfix/i]
+  - label: auto-update
+    title: [/🤖/i]
+  - label: feature
+    title: [/🚀|🎉/i]
 change-template: |
   <details>
     <summary>$TITLE @$AUTHOR (#$NUMBER)</summary>
