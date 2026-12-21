@@ -22,13 +22,11 @@ typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
 shellcheck = "0.11"            # arbitre lints workflow `run:` blocks with it
-# replaces jactionlint, zizmor, and pinact; 0s while 3.x is inside the 7d cutoff
-arbitre = { version = "3", minimum_release_age = "0s" }
-betterleaks = "1"                                       # secret scanner
+arbitre = "3"                  # GitHub Actions lint, security, and SHA-pinning
+betterleaks = "1"              # secret scanner
 
 # pre-commit
-# hk.pkl imports hk's own modules (hk:/); 0s while 2.18.0 is inside the 7d cutoff
-hk = { version = "2", minimum_release_age = "0s" }
+hk = "2" # hk.pkl imports hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────
 [env]
@@ -88,6 +86,12 @@ run = '''
 rm -rf build/ info.plist.bak
 echo "Cleaned build artifacts"
 '''
+
+# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
+[tasks.dev]
+description = "Check that this checkout is set up (this repo runs no local services)"
+depends = ["doctor"]
+run = 'echo "✅ Set up. This repo runs no local services."'
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────
 [hooks]
