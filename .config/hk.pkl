@@ -53,9 +53,8 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["detect_private_key"] = Builtins.detect_private_key
 
   // Config-file formats
-  // Keep shared.toml byte-for-byte equal to the upstream shared task file, and keep mise.toml out of taplo.
-  ["mise"] = (Builtins.mise) { exclude = List(".config/mise/tasks/shared.toml") }
-  ["taplo"] = (Builtins.taplo) { exclude = List("mise.toml", ".config/mise/tasks/shared.toml") }
+  ["mise"] = Builtins.mise
+  ["taplo"] = Builtins.taplo
   ["ryl"] = Builtins.ryl // reads .config/ryl.toml natively
   ["ryl_format"] = Builtins.ryl_format
 
@@ -110,12 +109,14 @@ hooks {
     steps = commitGates
   }
 
-  // `git push`: push gates, commit-history secret scan, and tests (every commit already passed
-  // the commit gates). Best-effort locally (`--no-verify` skips); CI is the authoritative gate.
+  // `git push`: push gates and tests (every commit already passed the commit gates). Best-effort
+  // locally (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {
     steps {
       ...pushGates
       ...testGates
+      // Scan pushed commit history to catch a secret a later commit removed (requires a ref range,
+      // so `check` keeps the file scan).
       ["betterleaks-commits"] = (Builtins.betterleaks) {
         scan = "commits"
         config = ".config/betterleaks.toml"

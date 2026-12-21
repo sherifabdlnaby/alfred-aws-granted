@@ -196,7 +196,7 @@ jobs:
           (github.event_name == 'push' && steps.pr.outputs.skip != 'true') || github.event_name == 'workflow_dispatch'
         id: compute
         env:
-          INPUT_VERSION: ${{ inputs.version }}  # user-controllable; via env, never interpolated (zizmor: template-injection)
+          INPUT_VERSION: ${{ inputs.version }}  # user-controllable; via env, never interpolated
           INPUT_BUMP: ${{ inputs.bump }}
           INPUT_PRERELEASE: ${{ inputs.prerelease }}
           LABEL_BUMP: ${{ steps.pr.outputs.bump }}
@@ -260,7 +260,7 @@ jobs:
       MISE_LOCKED: '1'  # every install honors mise.lock, also lazy/task tools `mise run` installs later
     steps:
       # Keeps the checkout token: the next step pushes the tag with it.
-      - name: Checkout  # zizmor: ignore[artipacked] -- this job pushes the release tag with the checkout token
+      - name: Checkout  # this job pushes the release tag with the checkout token
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
@@ -281,7 +281,8 @@ jobs:
         with:
           version: 2026.12.14  # pin mise itself, not just the action
           install: true
-          cache: false  # one-shot release build; no cache to poison (zizmor: cache-poisoning)
+          cache: false  # one-shot release build; no cache to poison
+          experimental: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # so tool installs don't hit API rate limits
       - name: Build .alfredworkflow

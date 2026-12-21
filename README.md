@@ -82,6 +82,7 @@ In a new clone `mise doctor` can say that the config files are not trusted. That
    ```
 
    `setup` installs the pinned tools and, via the `postinstall` hook, the [hk](https://hk.jdx.dev) git hooks.
+
 2. **Everyday commands:**
 
    ```sh

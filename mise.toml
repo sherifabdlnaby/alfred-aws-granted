@@ -93,6 +93,9 @@ description = "Check that this checkout is set up (this repo runs no local servi
 depends = ["doctor"]
 run = 'echo "✅ Set up. This repo runs no local services."'
 
+# ── 🧩 daemons (local services) ───────────────────────────────────────────────
+# None: data-only Alfred workflow with no local services.
+
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────
 [hooks]
 # plain shell: a `mise run` here installs missing tools on every `cd`

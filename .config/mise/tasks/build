@@ -9,19 +9,17 @@ rm -rf build/
 mkdir -p build/
 
 if [ -n "${usage_version:-}" ]; then
-	# Alfred displays the version without a leading "v" and info.plist stores placeholder 1.3.37.
-	version_without_v="${usage_version#v}"
-	artifact="build/alfred-granted-${usage_version}.alfredworkflow"
-	cp info.plist info.plist.bak
-	sed "s/1\\.3\\.37/${version_without_v}/g" info.plist.bak >info.plist
-	trap 'mv -f info.plist.bak info.plist' EXIT
+  # Alfred displays the version without a leading "v" and info.plist stores placeholder 1.3.37.
+  version_without_v="${usage_version#v}"
+  artifact="build/alfred-granted-${usage_version}.alfredworkflow"
+  cp info.plist info.plist.bak
+  sed "s/1\\.3\\.37/${version_without_v}/g" info.plist.bak >info.plist
+  trap 'mv -f info.plist.bak info.plist' EXIT
 else
-	artifact="build/alfred-granted.alfredworkflow"
+  artifact="build/alfred-granted.alfredworkflow"
 fi
 
-zip -r "${artifact}" . \
-	-x '.git' -x '.git/*' -x '.github/*' -x '.config/*' -x '.mise/*' -x '.ryl_cache' -x '.ryl_cache/*' -x 'build/*' \
-	-x '*.alfredworkflow' -x 'info.plist.bak' -x '.DS_Store' \
-	-x '.gitignore' -x '.gitattributes' \
-	-x 'mise.toml' -x 'mise.lock' -x 'mise.local.toml' -x 'mise.local.lock' -x 'AGENTS.md'
+zip -r "${artifact}" \
+  info.plist regions.json services.json services icon.png region.png README.md LICENSE \
+  -x '*.DS_Store'
 echo "Built ${artifact}"
