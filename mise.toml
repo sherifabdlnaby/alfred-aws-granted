@@ -37,9 +37,8 @@ hk = "2" # hk.pkl imports hk's own modules (hk:/), so a bump needs no hk.pkl edi
 setup_version = "2"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────
-# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml:
-# dev, dev:down, dev:logs, dev:reset, doctor, doctor:setup, setup:proxy, setup:stamp.
-# Repo-specific file tasks live alongside it in .config/mise/tasks/ (e.g. build).
+# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:*, doctor, doctor:*, setup:*.
+# `mise tasks` lists them all. Repo-specific file tasks live alongside it in .config/mise/tasks/ (e.g. build).
 [task_config]
 includes = [".config/mise/tasks"]
 
