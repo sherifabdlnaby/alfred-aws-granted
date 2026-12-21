@@ -5,16 +5,13 @@
 #USAGE flag "--version <version>" help="version string to stamp into info.plist (e.g. v1.4.0)"
 set -euo pipefail
 
-# Zip the workflow data (plist/JSON/SVG/images) into a distributable .alfredworkflow.
-# Alfred appends the version to the workflow name, so strip the leading "v".
-# The plist carries a placeholder version (1.3.37); stamp the real one in when --version is given.
 rm -rf build/
 mkdir -p build/
 
 if [ -n "${usage_version:-}" ]; then
+  # Alfred displays the version without a leading "v" and info.plist stores placeholder 1.3.37.
   version_without_v="${usage_version#v}"
   artifact="build/alfred-granted-${usage_version}.alfredworkflow"
-  # Stamp the version in, build, then restore the placeholder so the working tree stays clean.
   cp info.plist info.plist.bak
   sed "s/1\\.3\\.37/${version_without_v}/g" info.plist.bak > info.plist
   trap 'mv -f info.plist.bak info.plist' EXIT
@@ -22,8 +19,6 @@ else
   artifact="build/alfred-granted.alfredworkflow"
 fi
 
-# Zip the workflow payload (plist/JSON/SVG/images/README/LICENSE). Exclude repo
-# plumbing, the build/ output, and dev-only tooling that shouldn't ship in Alfred.
 zip -r "${artifact}" . \
   -x '.git' -x '.git/*' -x '.github/*' -x '.config/*' -x '.mise/*' -x '.ryl_cache' -x '.ryl_cache/*' -x 'build/*' \
   -x '*.alfredworkflow' -x 'info.plist.bak' -x '.DS_Store' \

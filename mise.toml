@@ -66,10 +66,10 @@ hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
 '''
 
 [tasks.test]
-description = "Run tests (none — this is a data-only workflow)"
+description = "Run tests (none: data-only workflow)"
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
-run = "echo 'No tests — data-only workflow.'"
+run = "echo 'No tests: data-only workflow.'"
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: install tools, then check the result"

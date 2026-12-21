@@ -51,7 +51,7 @@ Copyright (c) 2023 Sherif Abdel-Naby
 
 ## Development
 
-This is a **data-only** Alfred workflow: it's `info.plist`, `regions.json`, `services.json`, the `services/*.svg` icons, and image assets — no source code or scripts. The "build" simply zips those files into a `.alfredworkflow`.
+This is a **data-only** Alfred workflow: it contains `info.plist`, `regions.json`, `services.json`, the `services/*.svg` icons, and image assets, with no source code or scripts. The "build" zips those files into a `.alfredworkflow`.
 
 The project uses [**mise**](https://mise.jdx.dev) to pin its lint/format tools, expose tasks, and wire git hooks (see `mise.toml` as the source of truth; the workflow itself needs no runtime, and `node` is pinned only to run `prettier`).
 
@@ -60,7 +60,7 @@ The project uses [**mise**](https://mise.jdx.dev) to pin its lint/format tools, 
 
 ```sh
 brew install mise   # macOS / Linux (Homebrew)
-# or: apt / dnf / pacman — see https://mise.jdx.dev/installing-mise.html
+# or: apt / dnf / pacman, see https://mise.jdx.dev/installing-mise.html
 ```
 
 Activate it in your shell, then confirm:
