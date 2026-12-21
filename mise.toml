@@ -16,14 +16,14 @@ jq = "1" # task completions
 # linters & formatters
 prettier = "3"                 # JSON format (scoped to *.json in hk.pkl)
 taplo = "0.10"                 # TOML lint + format (.config/*.toml)
-yamlfmt = "0.21"               # YAML format
-"aqua:owenlamont/ryl" = "0.26" # YAML structural lint
+"aqua:owenlamont/ryl" = "0.26" # YAML lint and format
 typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
 shellcheck = "0.11"            # arbitre lints workflow `run:` blocks with it
+shfmt = "3"                    # shell format
 arbitre = "3"                  # GitHub Actions lint, security, and SHA-pinning
-betterleaks = "1"              # secret scanner
+betterleaks = "2"              # secret scanner
 
 # pre-commit
 hk = "2" # hk.pkl imports hk's own modules (hk:/), so a bump needs no hk.pkl edit

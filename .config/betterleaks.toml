@@ -1,19 +1,11 @@
-# betterleaks config — https://github.com/betterleaks/betterleaks
-# gitleaks-compatible secret scanner. Keep the built-in rules; add allowlist entries
-# below for confirmed false positives (example ARNs, account IDs) instead of disabling.
+# betterleaks config: https://github.com/betterleaks/betterleaks
+# Keep the built-in rules; filter confirmed false positives below instead of disabling.
+
+# Alfred workflow object UUIDs inside <key>...</key> in info.plist trip generic-api-key.
+filter = '''
+attributes["path"] matches "(?:^|/)info\\.plist$" &&
+finding["match"] matches "^<key>[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}</key>$"
+'''
 
 [extend]
 useDefault = true
-
-# Uncomment the block together with at least one entry: an empty [allowlist] is a config error.
-# [allowlist]
-# This is a data repo describing AWS resources; example ARNs / 12-digit account IDs
-# in regions.json / services.json are not secrets. Allowlist confirmed ones here:
-# regexes = [
-#   '''arn:aws:[^"']+''',
-#   '''\b\d{12}\b''',
-# ]
-# stopwords = [
-#   "example",
-#   "sample",
-# ]

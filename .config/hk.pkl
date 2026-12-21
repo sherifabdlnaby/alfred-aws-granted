@@ -35,8 +35,9 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   }
 
   // JSON formatting (regions.json, services.json). Scoped to *.json only so it
-  // doesn't fight yamlfmt/rumdl over YAML/Markdown (prettier's default glob covers those).
+  // doesn't fight ryl/rumdl over YAML/Markdown (prettier's default glob covers those).
   ["prettier"] = (Builtins.prettier) { glob = List("*.json") }
+  ["shfmt"] = Builtins.shfmt
 
   // Generic file hygiene
   ["newlines"] = Builtins.newlines
@@ -56,17 +57,14 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["mise"] = (Builtins.mise) { exclude = List(".config/mise/tasks/shared.toml") }
   ["taplo"] = (Builtins.taplo) { exclude = List("mise.toml", ".config/mise/tasks/shared.toml") }
   ["ryl"] = Builtins.ryl // reads .config/ryl.toml natively
-  ["yamlfmt"] = Builtins.yamlfmt
+  ["ryl_format"] = Builtins.ryl_format
 
   // GitHub Actions (workflow correctness via shellcheck, security audits, and SHA-pinning offline)
   ["arbitre"] = Builtins.arbitre
 
   // Secrets & spelling
   // betterleaks never auto-discovers its config; point it at .config/betterleaks.toml explicitly.
-  ["betterleaks"] = (Builtins.betterleaks) {
-    version = "1"
-    config = ".config/betterleaks.toml"
-  }
+  ["betterleaks"] = (Builtins.betterleaks) { config = ".config/betterleaks.toml" }
   ["typos"] = (Builtins.typos) {
     check_diff = withFlag(Builtins.typos.check_diff, "typos", "--config=.config/typos.toml")
     fix = withFlag(Builtins.typos.fix, "typos", "--config=.config/typos.toml")
@@ -119,7 +117,6 @@ hooks {
       ...pushGates
       ...testGates
       ["betterleaks-commits"] = (Builtins.betterleaks) {
-        version = "1"
         scan = "commits"
         config = ".config/betterleaks.toml"
       }
