@@ -1,5 +1,7 @@
 # Alfred AWS Console Granted
 
+<img src="icon.png" width="128" alt="alfred-aws-granted icon">
+
 ![demo](./.github/demo.gif)
 
 Alfred Workflow to use [granted](https://granted.dev) to quickly open multiple AWS Console in Browser.
